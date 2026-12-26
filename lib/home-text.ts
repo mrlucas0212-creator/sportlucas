@@ -10,7 +10,7 @@ export const HOME_TEXT = {
     full: "KT", tbc: "Chưa chốt giờ", model: "Radar AI", locked: (h: number, d: number, a: number) => `Radar AI đã khoá: chủ nhà ${h}%, hoà ${d}%, khách ${a}%`,
     questions: "Câu hỏi của mùa", layer: "Radar AI", titleQ: (team: string, league: string) => `${team} vô địch ${league}?`,
     asOf: () => "Theo mô phỏng phần còn lại của mùa. Không phải tỷ lệ cược.", next: (team: string, p: number) => `Kế tiếp: ${team} ${p}%`,
-    delay: "Tỉ số cập nhật vài giờ một lần, không phải trực tiếp.", count: (n: number) => `${n} trận`,
+    delay: "Tỉ số trận đang đá tự cập nhật, thường chậm vài phút so với trên sân.", count: (n: number) => `${n} trận`,
   },
   en: {
     leagues: "Competitions", spot: "Match in focus", spotMine: "Your team plays", closest: "Tightest call in the next 24 hours", win: "to win", draw: "Draw", lockedNote: "Radar AI locked this forecast before kick-off", preview: "Read the preview", open: "Open the match",
@@ -20,7 +20,7 @@ export const HOME_TEXT = {
     full: "FT", tbc: "Time to be confirmed", model: "Radar AI", locked: (h: number, d: number, a: number) => `Locked Radar AI forecast: home ${h}%, draw ${d}%, away ${a}%`,
     questions: "Questions of the season", layer: "Radar AI", titleQ: (team: string, league: string) => `${team} to win ${league}?`,
     asOf: () => "From simulations of the rest of the season. Not betting odds.", next: (team: string, p: number) => `Next: ${team} ${p}%`,
-    delay: "Scores update every few hours; they are not live.", count: (n: number) => `${n} ${n === 1 ? "match" : "matches"}`,
+    delay: "Scores of matches in play update on their own, usually a few minutes behind the pitch.", count: (n: number) => `${n} ${n === 1 ? "match" : "matches"}`,
   },
 } as const;
 
@@ -67,7 +67,7 @@ export type SpotMatch = BoardMatch & { league: string; /** Bài nhận định c
 export type Spot = { match: SpotMatch; why: "mine" | "closest" | "article" };
 
 const HOUR = 3_600_000;
-/** Từ giờ bóng lăn tới lúc này trận vẫn được coi là đang diễn ra hoặc vừa xong; trang không có tỉ số trực tiếp nên không nói gì thêm. */
+/** Từ giờ bóng lăn tới lúc này trận vẫn được coi là đang diễn ra hoặc vừa xong. */
 export const PLAYING = 2 * HOUR;
 /** Khoảng cách giữa hai khả năng lớn nhất: càng nhỏ trận càng khó đoán. */
 const gap = (m: BoardMatch) => { const [a, b] = [...m.p!].sort((x, y) => y - x); return a! - b!; };
