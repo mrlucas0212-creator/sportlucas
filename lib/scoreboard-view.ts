@@ -121,6 +121,8 @@ export function luckTable(matches: Match[], expectations: Expectation[]): LuckRo
   return [...rows.values()].map((r) => ({ ...r, diff: r.points - r.expected })).sort((a, b) => b.diff - a.diff || a.team_id - b.team_id);
 }
 
+/** Dưới mức này tỉ lệ đoán đúng chỉ là may rủi: một trận đúng đã thành "100%". */
+export const HIT_RATE_MIN = 30;
 export type Total = { source: string; scored: number; brier: number; hit_rate: number };
 
 type Words = {
@@ -151,6 +153,7 @@ type Words = {
   team: string; played: string; points: string; expected: string; diff: string; league: string; baseline: string;
   luckNote: string;
   brierHelp: string;
+  few: (n: number, min: number) => string;
   none: string;
 };
 
@@ -182,7 +185,8 @@ const WORDS: Record<Locale, Words> = {
     luckIntro: "Điểm kỳ vọng = 3 × xác suất thắng + xác suất hoà, cộng qua các trận đã đá. Chênh lệch dương nghĩa là đội có nhiều điểm hơn mức Radar AI chờ đợi.",
     team: "Đội", played: "Trận", points: "Điểm", expected: "Kỳ vọng", diff: "Chênh lệch", league: "Giải", baseline: "Mốc",
     luckNote: "Chênh lệch lớn có thể là may rủi, cũng có thể là Radar AI đánh giá sai đội đó. Bảng này không phân biệt được hai điều ấy.",
-    brierHelp: "Điểm Brier đo khoảng cách giữa xác suất đã nói và kết quả thật: 0 là hoàn hảo, càng thấp càng tốt.",
+    brierHelp: "Điểm Brier đo khoảng cách giữa xác suất đã nói và kết quả thật: 0 là hoàn hảo, càng thấp càng tốt. Đoán đều ba khả năng thì được 0,667.",
+    few: (n, min) => `Mới chấm ${n} trận, còn quá ít để kết luận. Tỉ lệ đoán đúng sẽ hiện khi đủ ${min} trận.`,
     none: "Chưa đủ trận để chấm.",
   },
   en: {
@@ -192,7 +196,7 @@ const WORDS: Record<Locale, Words> = {
     officialTitle: "Locked forecasts",
     officialIntro: "Only forecasts locked before kick-off, hashed and written to the public ledger count here. Radar AI and the day reading are scored separately, by the same measure.",
     officialEmpty: "No locked forecast has been scored yet. Forecasts are locked 96 hours before kick-off and scored as soon as the match ends; this table will fill in after the next round.",
-    sources: { model: "Model", mystic: "Day reading (mystic)" },
+    sources: { model: "Radar AI", mystic: "Day reading (mystic)" },
     source: "Source", scored: "Matches scored", brier: "Brier score", hitRate: "Called the result",
     ledger: "Public ledger",
     retroTitle: "Checking Radar AI on this season",
@@ -212,7 +216,8 @@ const WORDS: Record<Locale, Words> = {
     luckIntro: "Expected points = 3 × win probability + draw probability, summed over matches played. A positive gap means the team has more points than Radar AI expected.",
     team: "Team", played: "Played", points: "Points", expected: "Expected", diff: "Gap", league: "League", baseline: "Baseline",
     luckNote: "A large gap may be luck, or Radar AI may simply be wrong about that team. This table cannot tell the two apart.",
-    brierHelp: "The Brier score measures the distance between the stated probabilities and what happened: 0 is perfect, lower is better.",
+    brierHelp: "The Brier score measures the distance between the stated probabilities and what happened: 0 is perfect, lower is better. Giving all three outcomes an equal chance scores 0.667.",
+    few: (n, min) => `Only ${n} ${n === 1 ? "match" : "matches"} scored so far, too few to conclude anything. The share of results called appears once ${min} matches are scored.`,
     none: "Not enough matches to score yet.",
   },
 };

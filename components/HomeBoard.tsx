@@ -7,7 +7,7 @@ import { LiveDot, useLive, useLiveAll } from "@/components/Live";
 import type { Locale } from "@/lib/i18n";
 import { useFavourite } from "@/components/Favourite";
 import { useNow } from "@/components/useNow";
-import { boardFor, dayIn, dayStrip, HOME_TEXT, PLAYING, trimBoard, type BoardFilter, type BoardGroup, type BoardMatch, type BoardState } from "@/lib/home-text";
+import { boardFor, dayIn, dayStrip, HOME_TEXT, PLAYING, trimBoard, verdict, type BoardFilter, type BoardGroup, type BoardMatch, type BoardState } from "@/lib/home-text";
 import { LIVE_TEXT, liveView } from "@/lib/live";
 
 const HOME_ZONE = "Asia/Ho_Chi_Minh";
@@ -28,6 +28,8 @@ function Row({ m, locale, time, clockNow }: { m: BoardMatch; locale: Locale; tim
     </span>
   );
   const pct = m.p?.map((x) => Math.round(x * 100)) as [number, number, number] | undefined;
+  const over = m.done || live?.kind === "done";
+  const told = m.p && over && score ? verdict(m.p, score) : null;
   const since = clockNow === null || !m.confirmed || m.done || live || score ? -1 : clockNow - Date.parse(m.iso);
   return (
     <>
@@ -47,13 +49,15 @@ function Row({ m, locale, time, clockNow }: { m: BoardMatch; locale: Locale; tim
           {!m.confirmed && !score && <span>{text.tbc}</span>}
           {pct && (
             <>
-              <span className="font-bold whitespace-nowrap text-accent">{text.model}</span>
+              <span className="font-bold whitespace-nowrap text-accent">{told ? (told.hit ? text.right : text.wrong) : text.model}</span>
               <span role="img" aria-label={text.locked(...pct)} className="flex h-1.5 w-32 gap-0.5 overflow-hidden rounded-full sm:w-36">
                 <span className="bg-accent" style={{ width: `${pct[0]}%` }} />
                 <span className="bg-neutral-400" style={{ width: `${pct[1]}%` }} />
                 <span className="bg-neutral-900" style={{ width: `${pct[2]}%` }} />
               </span>
-              <span aria-hidden="true" className="tabular-nums">{pct.join(" · ")}</span>
+              <span aria-hidden="true" className="tabular-nums">
+                {pct.map((n, i) => <span key={i}>{i > 0 && " · "}<span className={told?.outcome === i ? "font-bold text-neutral-900 underline underline-offset-2" : ""}>{n}</span></span>)}
+              </span>
             </>
           )}
         </span>

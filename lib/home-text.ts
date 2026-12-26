@@ -7,7 +7,7 @@ export const HOME_TEXT = {
     started: "Đã tới giờ đá", waiting: "Chờ kết quả", showMore: (n: number) => `Xem thêm ${n} trận`, mine: "Đội của bạn",
     board: "Lịch và kết quả", today: "Nay", filterAll: "Tất cả", filterLive: (n: number) => `Đang đá ${n}`, filterNext: "Sắp đá", filterDone: "Kết thúc", days: ["CN", "T2", "T3", "T4", "T5", "T6", "T7"],
     empty: "Không có trận nào của các giải Sports Finance Radar theo dõi trong ngày này.", emptyFilter: "Không có trận nào khớp bộ lọc trong ngày này.",
-    full: "KT", tbc: "Chưa chốt giờ", model: "Radar AI", locked: (h: number, d: number, a: number) => `Radar AI đã khoá: chủ nhà ${h}%, hoà ${d}%, khách ${a}%`,
+    full: "KT", tbc: "Chưa chốt giờ", model: "Radar AI", right: "Radar AI đúng", wrong: "Radar AI sai", locked: (h: number, d: number, a: number) => `Radar AI đã khoá: chủ nhà ${h}%, hoà ${d}%, khách ${a}%`,
     questions: "Câu hỏi của mùa", layer: "Radar AI", titleQ: (team: string, league: string) => `${team} vô địch ${league}?`,
     asOf: () => "Theo mô phỏng phần còn lại của mùa. Không phải tỷ lệ cược.", next: (team: string, p: number) => `Kế tiếp: ${team} ${p}%`,
     delay: "Tỉ số trận đang đá tự cập nhật, thường chậm 5 đến 15 phút so với trên sân.", count: (n: number) => `${n} trận`,
@@ -17,7 +17,7 @@ export const HOME_TEXT = {
     started: "Kick-off time reached", waiting: "Awaiting result", showMore: (n: number) => `Show ${n} more ${n === 1 ? "match" : "matches"}`, mine: "Your team",
     board: "Fixtures and results", today: "Today", filterAll: "All", filterLive: (n: number) => `In play ${n}`, filterNext: "Upcoming", filterDone: "Finished", days: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
     empty: "No matches on this day in the competitions Sports Finance Radar follows.", emptyFilter: "No matches fit this filter on this day.",
-    full: "FT", tbc: "Time to be confirmed", model: "Radar AI", locked: (h: number, d: number, a: number) => `Locked Radar AI forecast: home ${h}%, draw ${d}%, away ${a}%`,
+    full: "FT", tbc: "Time to be confirmed", model: "Radar AI", right: "Radar AI right", wrong: "Radar AI wrong", locked: (h: number, d: number, a: number) => `Locked Radar AI forecast: home ${h}%, draw ${d}%, away ${a}%`,
     questions: "Questions of the season", layer: "Radar AI", titleQ: (team: string, league: string) => `${team} to win ${league}?`,
     asOf: () => "From simulations of the rest of the season. Not betting odds.", next: (team: string, p: number) => `Next: ${team} ${p}%`,
     delay: "Scores of matches in play update on their own, usually 5 to 15 minutes behind the pitch.", count: (n: number) => `${n} ${n === 1 ? "match" : "matches"}`,
@@ -28,6 +28,12 @@ export type HomeText = (typeof HOME_TEXT)[Locale];
 
 export type BoardTeam = { name: string; /** Để nhận ra đội người đọc đã chọn; đội không có trang riêng thì null. */ slug: string | null; code: string | null; crest: string | null };
 export type BoardMatch = { id: number; iso: string; confirmed: boolean; done: boolean; home: BoardTeam; away: BoardTeam; score: [number, number] | null; href: string | null; p: [number, number, number] | null };
+/** Đối chiếu dự đoán đã khoá với kết quả: `outcome` là 0 chủ nhà, 1 hoà, 2 khách; đúng khi đó là khả năng Radar AI cho cao nhất, cùng cách tính với Bảng điểm. */
+export function verdict(p: readonly [number, number, number], [home, away]: readonly [number, number]): { outcome: 0 | 1 | 2; hit: boolean } {
+  const outcome = home > away ? 0 : home === away ? 1 : 2;
+  return { outcome, hit: p[outcome] >= Math.max(...p) };
+}
+
 export type BoardGroup = { key: string; name: string; href: string; emblem: string; matches: BoardMatch[] };
 
 /** Ngày (YYYY-MM-DD) của một thời điểm theo múi giờ cho trước. */

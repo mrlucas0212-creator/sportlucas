@@ -9,7 +9,7 @@ import type { Locale } from "@/lib/i18n";
 import { matchPath } from "@/lib/match-view";
 import { glossaryPath, termById } from "@/lib/glossary";
 import { methodPath } from "@/lib/method-text";
-import { luckTable, modelHealth, retroScore, scoreboardAlternates, scoreboardText, upsets, scoreboardPath } from "@/lib/scoreboard-view";
+import { HIT_RATE_MIN, luckTable, modelHealth, retroScore, scoreboardAlternates, scoreboardText, upsets, scoreboardPath } from "@/lib/scoreboard-view";
 import { LEDGER_URL } from "@/lib/site";
 import { stakePercent } from "@/lib/stakes-view";
 import { summaryText } from "@/lib/summary-view";
@@ -40,6 +40,7 @@ export async function ScoreboardView({ locale }: { locale: Locale }) {
   const byLeague = leagues.map((league, k) => ({ league, score: retroScore(league.matches, perLeague[k]!), luck: luckTable(league.matches, perLeague[k]!) })).filter((x) => x.score);
   const team = (id: number) => leagues.flatMap((l) => l.teams).find((t) => t.id === id)!;
   const shown = totals.filter((t): t is typeof t & { source: "model" | "mystic" } => t.source === "model" || t.source === "mystic");
+  const scored = Math.max(0, ...shown.map((t) => t.scored));
   return (
     <article>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd({ "@context": "https://schema.org", ...breadcrumbLd({ name: SITE_NAME, url: SITE_URL }, [{ name: SEARCH_TEXT[locale].nav.home, path: `/${locale}` }, { name: text.title, path: scoreboardPath(locale) }]) }) }} />
@@ -69,12 +70,13 @@ export async function ScoreboardView({ locale }: { locale: Locale }) {
                   <th scope="row" className="py-2 font-semibold">{text.sources[t.source]}</th>
                   <td className="py-2 text-right">{t.scored}</td>
                   <td className="py-2 text-right">{fixed(t.brier, 3, locale)}</td>
-                  <td className="py-2 text-right">{stakePercent(t.hit_rate)}</td>
+                  <td className="py-2 text-right">{t.scored >= HIT_RATE_MIN ? stakePercent(t.hit_rate) : "—"}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         )}
+        {shown.length > 0 && scored < HIT_RATE_MIN && <p className="mt-3 max-w-3xl font-semibold">{text.few(scored, HIT_RATE_MIN)}</p>}
         <p className="mt-3 max-w-3xl text-sm text-neutral-600">
           <Link href={glossaryPath(locale, termById("brier"))} className="underline">{text.brier}</Link>: {text.brierHelp}{" "}
           <a href={LEDGER_URL} rel="noreferrer" className="underline">{text.ledger}</a>
