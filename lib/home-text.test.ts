@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { boardFor, countdown, dayIn, dayStrip, pickSpot, trimBoard, type BoardFilter, type BoardGroup, type BoardState, type SpotMatch } from "./home-text.ts";
+import { boardFor, countdown, dayIn, dayStrip, pickSpot, trimBoard, verdict, type BoardFilter, type BoardGroup, type BoardState, type SpotMatch } from "./home-text.ts";
 
 const t = { name: "A", slug: null, code: null, crest: null };
 const m = (id: number, iso: string, done = false, confirmed = true) => ({ id, iso, confirmed, done, home: t, away: t, score: null, href: null, p: null });
@@ -68,4 +68,10 @@ test("đếm ngược: ngày kèm giờ, giờ kèm phút, tới giờ thì thô
   assert.equal(countdown(61 * 60_000, "en"), "In 1 hour 1 minute");
   assert.equal(countdown(48 * 3_600_000, "en"), "In 2 days");
   assert.equal(countdown(0, "vi"), null);
+});
+
+test("đối chiếu dự đoán với kết quả: đúng khi khả năng cao nhất đã xảy ra, bằng nhau cũng tính", () => {
+  assert.deepEqual(verdict([0.51, 0.24, 0.25], [2, 0]), { outcome: 0, hit: true });
+  assert.deepEqual(verdict([0.51, 0.24, 0.25], [1, 1]), { outcome: 1, hit: false });
+  assert.deepEqual(verdict([0.4, 0.2, 0.4], [0, 1]), { outcome: 2, hit: true });
 });

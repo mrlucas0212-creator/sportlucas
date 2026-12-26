@@ -27,7 +27,7 @@ async function load(locale: Locale) {
   const [from, to] = [strip[0]!, strip.at(-1)!];
   const inRange = (m: Match) => m.kickoff_at.slice(0, 10) >= from && m.kickoff_at.slice(0, 10) <= to;
   const picked = leagues.map((l) => l.matches.filter(inRange));
-  const predictions = await getPredictions(picked.flat().filter((m) => m.status !== "finished").map((m) => m.id).sort((a, b) => a - b));
+  const predictions = await getPredictions(picked.flat().map((m) => m.id).sort((a, b) => a - b));
   const slim = (teams: Team[], m: Match, linked: boolean) => {
     const side = (id: number) => { const t = teams.find((x) => x.id === id)!; return { name: t.short_name, slug: linked ? t.slug : null, code: t.code ?? null, crest: t.crest ?? null }; };
     const p = predictions.get(m.id)?.model;
